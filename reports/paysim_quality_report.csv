@@ -1,0 +1,2 @@
+"Dataset","Rows","Columns","Missing_Values","Duplicate_Rows","Normal_Transactions","Fraud_Transactions","Fraud_Rate_Percent"
+"paysim",6362620,11,0,NA,6354407,8213,0.1291
