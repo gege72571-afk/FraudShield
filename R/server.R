@@ -824,17 +824,25 @@ get_predictions <- function(result, dataset = NULL) {
   output$download_report <- downloadHandler(
 
     filename = function() {
-      input$report_file
+      req(input$report_file)
+      basename(input$report_file)
     },
 
     content = function(file) {
 
       req(input$report_file)
+      selected_report <- as.character(input$report_file)
 
-      source_file <- file.path(
-        reports_dir,
-        input$report_file
+      validate(
+        need(
+          length(selected_report) == 1L &&
+            !is.na(selected_report) &&
+            selected_report %in% available_reports(),
+          "Selected report is not available."
+        )
       )
+
+      source_file <- file.path(reports_dir, selected_report)
 
       validate(
         need(
@@ -843,10 +851,14 @@ get_predictions <- function(result, dataset = NULL) {
         )
       )
 
-      file.copy(
+      copied <- file.copy(
         source_file,
         file,
         overwrite = TRUE
+      )
+
+      validate(
+        need(copied, "The selected report could not be copied.")
       )
     }
   )
