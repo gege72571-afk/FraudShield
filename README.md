@@ -48,3 +48,31 @@ Tableau is intended for the course visualization deliverables. Use the prepared 
 ## Testing
 
 Check the `tests/` directory for available test scripts. Test coverage and execution status must be verified in the target R environment before relying on results.
+
+
+## Automated checks
+
+The GitHub Actions workflow uses **R 4.4.1** and runs base-R checks for:
+
+- Required project files and R syntax.
+- Settings validation, including invalid values.
+- Saving and reloading settings.
+- Dataset schema validation and data-quality summaries.
+- Fraud class distribution and feature-engineering outputs.
+- Model evaluation metrics and invalid input handling.
+
+The checks use small in-memory examples and do not require downloading the full datasets or installing the Shiny application packages. A passing CI run confirms these checks only; it does not prove that the complete Shiny app has been launched successfully on every computer.
+
+## Tableau deliverables
+
+The repository includes prepared CSV reports under `reports/`. See [tableau/TABLEAU_GUIDE.md](tableau/TABLEAU_GUIDE.md) for the recommended Tableau data sources, worksheets, dashboard layout, and interpretation notes. A Tableau workbook (`.twbx`) must be created and saved separately in Tableau Desktop.
+
+## Current application scope
+
+- **Overview:** summary metrics and report-based charts.
+- **PaySim Analysis:** dataset quality, fraud distribution, transaction-type analysis, step trend, feature importance, and saved predictions.
+- **Credit Card Analysis:** prediction summary, distribution, feature importance, and saved predictions.
+- **Model Comparison:** available evaluation metrics and comparison chart.
+- **Reports:** list and download generated CSV reports.
+- **Transactions:** browse saved model predictions. This is not a live transaction-scoring form.
+- **Settings:** save the preferred model label, threshold, default dataset, and displayed-row limit. These settings are persisted locally in `config/settings.rds`; they do not automatically retrain models.
