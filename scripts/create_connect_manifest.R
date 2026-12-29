@@ -28,7 +28,17 @@ if (length(missing_files)) {
   )
 }
 
-rsconnect::writeManifest(appDir = ".")
+# Use rsconnect's Packrat-based dependency scanner for manifest generation.
+# This deliberately bypasses renv.lock while keeping renv.lock in the repository.
+create_manifest <- function() {
+  old_packrat <- getOption("rsconnect.packrat")
+  on.exit(options(rsconnect.packrat = old_packrat), add = TRUE)
+
+  options(rsconnect.packrat = TRUE)
+  rsconnect::writeManifest(appDir = ".")
+}
+
+create_manifest()
 if (!file.exists("manifest.json")) {
   stop("Manifest generation did not create manifest.json.")
 }
