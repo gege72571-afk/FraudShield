@@ -8,3 +8,8 @@ renv/library/
 data/raw/*
 data/processed/*
 models/trained/*
+
+# Local runtime state and generated files
+config/settings.rds
+database/*.db
+logs/*
