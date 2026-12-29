@@ -25,7 +25,11 @@ if (!requireNamespace("renv", quietly = TRUE)) {
 
 # Initialize the project without trying to install every package detected
 # across the training, database, and deployment scripts.
-if (!identical(renv::project(), project_root)) {
+# Preserve the existing R 4.4.1 user library as the source for the snapshot.
+# This avoids forcing package copies into a new project library during setup.
+source_libraries <- .libPaths()
+
+if (!file.exists(file.path(project_root, "renv", "activate.R"))) {
   renv::init(
     project = project_root,
     bare = TRUE,
@@ -44,9 +48,18 @@ app_packages <- c(
   "randomForest"
 )
 
-missing_packages <- app_packages[
-  !vapply(app_packages, requireNamespace, logical(1), quietly = TRUE)
-]
+available_packages <- unique(unlist(
+  lapply(source_libraries, function(lib) {
+    if (dir.exists(lib)) {
+      rownames(installed.packages(lib.loc = lib))
+    } else {
+      character()
+    }
+  }),
+  use.names = FALSE
+))
+
+missing_packages <- setdiff(app_packages, available_packages)
 
 if (length(missing_packages)) {
   stop(
@@ -58,6 +71,7 @@ if (length(missing_packages)) {
 
 renv::snapshot(
   project = project_root,
+  library = source_libraries,
   packages = app_packages,
   prompt = FALSE,
   force = TRUE
