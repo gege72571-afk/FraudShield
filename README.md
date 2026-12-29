@@ -141,3 +141,7 @@ Rscript scripts/train_all_models.R path/to/paysim.csv path/to/creditcard.csv
 ```
 
 Outputs include six model artifacts under `models/`, per-algorithm prediction CSV files, per-dataset comparison files, and `reports/all_models_comparison.csv`. Accuracy, precision, recall, specificity, F1, and rank-based ROC AUC are calculated from the held-out test partition. The runner requires both original datasets, which are not included in this repository. GitHub Actions parses the runner and checks the existing reproducibility test; it does not train all six models on the full datasets.
+
+### Evaluation metrics and automated checks
+
+The three-algorithm runner uses shared metric functions in `R/model_metrics.R`. ROC AUC is calculated from probability ranks (with average ranks for ties), so it does not require an additional package. The CI suite tests perfect, reversed, tied, and mixed rankings, as well as invalid inputs and the classification metrics. These unit tests do not replace training on the original full datasets.
