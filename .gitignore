@@ -6,7 +6,9 @@ renv/library/
 .env
 *.log
 data/raw/*
+!data/raw/.gitkeep
 data/processed/*
+!data/processed/.gitkeep
 models/trained/*
 
 # Local runtime state and generated files
