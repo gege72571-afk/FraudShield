@@ -25,6 +25,17 @@ dir.create("reports", recursive = TRUE, showWarnings = FALSE)
 
 safe_divide <- function(a, b) if (b == 0) 0 else as.numeric(a / b)
 
+# Rank-based ROC AUC; handles tied probabilities without extra packages.
+calculate_auc <- function(actual, probability) {
+  actual <- as.integer(as.character(actual))
+  positive <- sum(actual == 1)
+  negative <- sum(actual == 0)
+  if (positive == 0 || negative == 0) return(NA_real_)
+  ranks <- rank(probability, ties.method = "average")
+  as.numeric((sum(ranks[actual == 1]) - positive * (positive + 1) / 2) /
+               (positive * negative))
+}
+
 score_predictions <- function(actual, probability, threshold = 0.5) {
   actual <- as.integer(as.character(actual))
   predicted <- as.integer(probability >= threshold)
@@ -40,7 +51,7 @@ score_predictions <- function(actual, probability, threshold = 0.5) {
     Recall = recall,
     Specificity = safe_divide(tn, tn + fp),
     F1 = safe_divide(2 * precision * recall, precision + recall),
-    AUC = NA_real_
+    AUC = calculate_auc(actual, probability)
   )
 }
 
@@ -74,7 +85,7 @@ train_dataset <- function(path, dataset) {
     train_ids <- unlist(lapply(0:1, function(cl) {
       ids <- which(y == cl)
       if (length(ids) < 2) stop(dataset, ": each class needs at least two rows.")
-      sample(ids, max(1L, min(length(ids) - 1L, floor(0.8 * length(ids))))
+      sample(ids, max(1L, min(length(ids) - 1L, floor(0.8 * length(ids)))))
     }), use.names = FALSE)
     test_ids <- setdiff(seq_len(nrow(data)), train_ids)
   }
