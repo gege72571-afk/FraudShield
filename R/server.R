@@ -683,7 +683,8 @@ get_predictions <- function(result) {
         "Precision",
         "Recall",
         "F1",
-        "Specificity"
+        "Specificity",
+        "AUC"
       ),
       names(data)
     )
@@ -692,7 +693,11 @@ get_predictions <- function(result) {
       return(plotly_empty())
     }
 
-    dataset_column <- names(data)[1]
+    dataset_column <- if ("Comparison_Label" %in% names(data)) {
+      "Comparison_Label"
+    } else {
+      names(data)[1]
+    }
 
     plot <- plot_ly()
 
