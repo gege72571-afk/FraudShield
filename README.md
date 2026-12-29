@@ -108,6 +108,16 @@ Rscript scripts/train_models.R path/to/paysim.csv path/to/creditcard.csv
 The script saves the trained result objects to `models/paysim_random_forest.rds` and `models/creditcard_random_forest.rds`. Do not commit private or licensed raw datasets. GitHub Actions runs a small synthetic-data training test twice with the same seed and checks that predictions, metrics, and feature importance are identical. This automated test verifies the training pipeline's reproducibility; it does not retrain the full original datasets because those files are not stored in the repository.
 
 
+## Dataset preflight validation
+
+Before starting model training, validate that both raw datasets have the required columns, binary targets, sufficient examples from both classes, and usable numeric predictors:
+
+```r
+Rscript scripts/validate_datasets.R
+```
+
+The script writes `reports/dataset_validation.csv`. It checks the PaySim time-based split and reports row counts, class balance, missing values, duplicates, and predictor count. You can pass custom paths in the same order as the training script.
+
 ## Training and comparing three algorithms
 
 The expanded training entry point is `scripts/train_all_models.R`. It trains **Logistic Regression**, **Random Forest**, and **XGBoost** separately for PaySim and Credit Card Fraud, then writes per-algorithm prediction files and comparison metrics.
