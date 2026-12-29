@@ -250,3 +250,10 @@ train_fraud_random_forest <- function(
     
     saveRDS(result, model_file)
   }
+
+  invisible(result)
+}
+
+# ============================================================
+# End of Model Training Module
+# ============================================================
