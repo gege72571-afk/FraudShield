@@ -69,4 +69,51 @@ css <- readLines(file.path(root, "www/css/style.css"), warn = FALSE)
 js <- readLines(file.path(root, "www/js/script.js"), warn = FALSE)
 if (!length(css) || !length(js)) stop("Frontend CSS or JavaScript file is empty.")
 
-message("FraudShield repository checks passed: required files exist, R files parse, and frontend assets are linked.")
+# Exercise settings validation and persistence using base R only.
+source(file.path(root, "R/modules/settings.R"))
+defaults <- get_fraudshield_settings()
+stopifnot(
+  identical(defaults$model_type, "random_forest"),
+  identical(defaults$dataset, "paysim"),
+  identical(as.integer(defaults$results_limit), 1000L)
+)
+
+updated <- update_fraudshield_settings(
+  defaults,
+  list(threshold = 0.65, dataset = "creditcard", results_limit = 250L)
+)
+stopifnot(
+  identical(updated$threshold, 0.65),
+  identical(updated$dataset, "creditcard"),
+  identical(updated$results_limit, 250L)
+)
+
+expect_invalid <- function(expr, label) {
+  failed <- FALSE
+  tryCatch(force(expr), error = function(e) failed <<- TRUE)
+  if (!failed) stop("Expected invalid settings to be rejected: ", label)
+}
+expect_invalid(
+  update_fraudshield_settings(defaults, list(threshold = 1)),
+  "threshold"
+)
+expect_invalid(
+  update_fraudshield_settings(defaults, list(results_limit = 10001)),
+  "results_limit"
+)
+expect_invalid(
+  update_fraudshield_settings(defaults, list(dataset = "unknown")),
+  "dataset"
+)
+
+settings_file <- tempfile(fileext = ".rds")
+save_fraudshield_settings(updated, settings_file)
+reloaded <- load_fraudshield_settings(settings_file)
+stopifnot(
+  identical(reloaded$dataset, "creditcard"),
+  identical(reloaded$threshold, 0.65),
+  identical(reloaded$results_limit, 250L)
+)
+unlink(settings_file)
+
+message("FraudShield repository checks passed: required files exist, R files parse, frontend assets are linked, and settings validation works.")
