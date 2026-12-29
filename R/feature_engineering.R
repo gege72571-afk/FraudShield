@@ -217,37 +217,7 @@ get_engineered_feature_names <- function(
 # ============================================================
 # End of Feature Engineering Module
 # ============================================================
-source("R/feature_engineering.R")
 
-exists("engineer_fraud_features")
-
-paysim_features <- engineer_fraud_features(
-  paysim_test,
-  dataset = "paysim"
-)
-
-dim(paysim_features)
-
-dim(paysim_features)
-
-paysim_features <- engineer_fraud_features(
-  paysim_test,
-  dataset = "paysim"
-)
-
-creditcard_features <- engineer_fraud_features(
-  creditcard,
-  dataset = "creditcard"
-)
-
-dim(creditcard_features)
-
-all(
-  get_engineered_feature_names("paysim") %in%
-    names(paysim_features)
-)
-
-all(
-  get_engineered_feature_names("creditcard") %in%
-    names(creditcard_features)
-)
+# ============================================================
+# End of Feature Engineering Module
+# ============================================================
