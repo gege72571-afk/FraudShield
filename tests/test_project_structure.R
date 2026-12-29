@@ -63,6 +63,11 @@ if (!grepl('output\\$transactions_table', server) ||
   stop("Transactions or Settings server handlers are missing.")
 }
 
+if (!grepl('all_models_comparison\\.csv', server) ||
+    !grepl('Comparison_Label', server)) {
+  stop("The comparison page does not load and distinguish all trained algorithms.")
+}
+
 app <- paste(readLines(file.path(root, "app.R"), warn = FALSE), collapse = "\n")
 if (!grepl('R/modules/settings.R', app) ||
     !grepl('R/modules/transactions.R', app)) {
