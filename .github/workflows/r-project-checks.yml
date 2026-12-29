@@ -33,6 +33,7 @@ jobs:
           source("tests/test_project_structure.R")
           source("tests/test_data.R")
           source("tests/test_models.R")
+          source("tests/test_model_metrics.R")
           source("tests/test_training_reproducibility.R")
           invisible(parse("scripts/train_all_models.R"))
           invisible(parse("scripts/validate_datasets.R"))
