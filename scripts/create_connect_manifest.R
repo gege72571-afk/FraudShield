@@ -28,7 +28,10 @@ if (length(missing_files)) {
   )
 }
 
-rsconnect::writeManifest(appDir = ".")
+rsconnect::writeManifest(
+  appDir = ".",
+  dependencyResolution = "library"
+)
 if (!file.exists("manifest.json")) {
   stop("Manifest generation did not create manifest.json.")
 }
