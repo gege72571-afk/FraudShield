@@ -63,16 +63,30 @@ if (length(missing_deployment_items)) {
 
 for (item in deployment_items) {
   destination <- file.path(staging_dir, item)
-  dir.create(dirname(destination), recursive = TRUE, showWarnings = FALSE)
-  copied <- file.copy(
-    from = item,
-    to = destination,
-    recursive = TRUE,
-    copy.mode = TRUE,
-    copy.date = TRUE
-  )
+  destination_parent <- dirname(destination)
+  dir.create(destination_parent, recursive = TRUE, showWarnings = FALSE)
+
+  if (dir.exists(item)) {
+    # For directories, copy into the existing parent so file.copy()
+    # creates the directory itself inside the staging folder.
+    copied <- file.copy(
+      from = item,
+      to = destination_parent,
+      recursive = TRUE,
+      copy.mode = TRUE,
+      copy.date = TRUE
+    )
+  } else {
+    copied <- file.copy(
+      from = item,
+      to = destination,
+      copy.mode = TRUE,
+      copy.date = TRUE
+    )
+  }
+
   if (!isTRUE(copied)) {
-    on.exit_cleanup()
+    on_exit_cleanup()
     stop("Could not stage deployment item: ", item)
   }
 }
