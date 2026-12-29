@@ -108,6 +108,29 @@ Rscript scripts/train_models.R path/to/paysim.csv path/to/creditcard.csv
 The script saves the trained result objects to `models/paysim_random_forest.rds` and `models/creditcard_random_forest.rds`. Do not commit private or licensed raw datasets. GitHub Actions runs a small synthetic-data training test twice with the same seed and checks that predictions, metrics, and feature importance are identical. This automated test verifies the training pipeline's reproducibility; it does not retrain the full original datasets because those files are not stored in the repository.
 
 
+## Download the original datasets
+
+The raw CSV files are deliberately excluded from Git history because together they exceed 600 MB. Download them directly to the expected local paths:
+
+```sh
+Rscript scripts/download_datasets.R
+```
+
+The downloader retrieves the full PaySim CSV from a pinned Hugging Face dataset revision and the ULB Credit Card Fraud CSV from its public Hugging Face dataset mirror. It checks minimum file sizes and required column names before accepting either file. The sources identify PaySim as CC BY-SA 4.0 and the Credit Card mirror as MIT; retain attribution and review the dataset cards and upstream terms before redistribution.
+
+- PaySim source and dataset card: https://huggingface.co/datasets/kohdified/synthetic-financial-data
+- Credit Card source and dataset card: https://huggingface.co/datasets/David-Egea/Creditcard-fraud-detection
+- Original PaySim publication: Lopez-Rojas, E. A., Elmir, A., & Axelsson, S. (2016), *PaySim: A financial mobile money simulator for fraud detection*.
+
+After both downloads finish, run validation and train all six models:
+
+```sh
+Rscript scripts/validate_datasets.R
+Rscript scripts/train_all_models.R
+```
+
+The training command creates three algorithms for each dataset and writes the model artifacts and evaluation reports locally. The PaySim test partition is intentionally time-based (step <= 355 for training and later steps for testing); Credit Card uses a seeded stratified split. The training script samples at most 50,000 normal PaySim/Credit Card training rows while retaining all fraud examples to control memory and training time. The untouched test partition is used for the reported metrics.
+
 ## Dataset preflight validation
 
 Before starting model training, validate that both raw datasets have the required columns, binary targets, sufficient examples from both classes, and usable numeric predictors:
