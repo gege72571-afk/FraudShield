@@ -73,11 +73,20 @@ actual <- paste(comparison$Dataset, comparison$Algorithm, sep = " / ")
 if (nrow(comparison) != 6L || !setequal(actual, expected)) {
   stop("The comparison report does not contain exactly the six expected model results.")
 }
-model_files <- list.files("models", pattern = "\\.rds$", full.names = TRUE)
-if (length(model_files) < 6L) {
-  stop("Expected six saved model artifacts; found ", length(model_files), ".")
+expected_model_files <- file.path("models", c(
+  "paysim_logistic_regression.rds",
+  "paysim_random_forest.rds",
+  "paysim_xgboost.rds",
+  "creditcard_logistic_regression.rds",
+  "creditcard_random_forest.rds",
+  "creditcard_xgboost.rds"
+))
+missing_models <- expected_model_files[!file.exists(expected_model_files)]
+if (length(missing_models)) {
+  stop("Missing newly trained model artifacts: ",
+       paste(missing_models, collapse = ", "))
 }
 
 print(comparison)
-message("\nSUCCESS: all six model rows and at least six saved model artifacts were verified.")
+message("\nSUCCESS: all six model rows and all six expected model artifacts were verified.")
 message("Metrics: reports/all_models_comparison.csv")
