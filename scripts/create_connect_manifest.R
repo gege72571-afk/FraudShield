@@ -38,25 +38,43 @@ on.exit_cleanup <- function() {
   unlink(staging_dir, recursive = TRUE, force = TRUE)
 }
 
-project_items <- list.files(
-  ".",
-  all.files = TRUE,
-  no.. = TRUE
+# Copy only files needed by the deployed Shiny application.
+# Training scripts, tests, local database code, and renv files are excluded.
+deployment_items <- c(
+  "app.R",
+  "R/ui.R",
+  "R/server.R",
+  "R/modules/settings.R",
+  "R/modules/transactions.R",
+  "www",
+  "models/paysim_random_forest.rds",
+  "models/creditcard_random_forest.rds",
+  "reports"
 )
-project_items <- project_items[
-  !project_items %in% c(".git", "renv", ".Rprofile", "renv.lock", "manifest.json")
-]
 
-copied <- file.copy(
-  from = project_items,
-  to = staging_dir,
-  recursive = TRUE,
-  copy.mode = TRUE,
-  copy.date = TRUE
-)
-if (length(copied) != length(project_items) || !all(copied)) {
+missing_deployment_items <- deployment_items[!file.exists(deployment_items)]
+if (length(missing_deployment_items)) {
   on.exit_cleanup()
-  stop("Could not create the temporary deployment copy.")
+  stop(
+    "Deployment files are missing: ",
+    paste(missing_deployment_items, collapse = ", ")
+  )
+}
+
+for (item in deployment_items) {
+  destination <- file.path(staging_dir, item)
+  dir.create(dirname(destination), recursive = TRUE, showWarnings = FALSE)
+  copied <- file.copy(
+    from = item,
+    to = destination,
+    recursive = TRUE,
+    copy.mode = TRUE,
+    copy.date = TRUE
+  )
+  if (!isTRUE(copied)) {
+    on.exit_cleanup()
+    stop("Could not stage deployment item: ", item)
+  }
 }
 
 previous_packrat_option <- getOption("rsconnect.packrat")
