@@ -715,7 +715,7 @@ get_predictions <- function(result) {
       layout(
         barmode = "group",
         title = "Model Performance Metrics",
-        xaxis = list(title = "Dataset"),
+        xaxis = list(title = "Dataset / Algorithm"),
         yaxis = list(
           title = "Metric Value",
           rangemode = "tozero"
