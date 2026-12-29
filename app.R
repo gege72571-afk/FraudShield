@@ -9,6 +9,8 @@ library(DT)
 
 # Load UI and Server
 source("R/ui.R")
+source("R/modules/settings.R")
+source("R/modules/transactions.R")
 source("R/server.R")
 
 # Run Application
