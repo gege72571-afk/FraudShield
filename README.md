@@ -130,4 +130,4 @@ Optional custom dataset paths:
 Rscript scripts/train_all_models.R path/to/paysim.csv path/to/creditcard.csv
 ```
 
-Outputs include six model artifacts under `models/`, per-algorithm prediction CSV files, per-dataset comparison files, and `reports/all_models_comparison.csv`. The reported AUC field is currently left as `NA`; accuracy, precision, recall, specificity, and F1 are calculated from the held-out test partition. The runner requires both original datasets, which are not included in this repository. GitHub Actions parses the runner and checks the existing reproducibility test; it does not train all six models on the full datasets.
+Outputs include six model artifacts under `models/`, per-algorithm prediction CSV files, per-dataset comparison files, and `reports/all_models_comparison.csv`. Accuracy, precision, recall, specificity, F1, and rank-based ROC AUC are calculated from the held-out test partition. The runner requires both original datasets, which are not included in this repository. GitHub Actions parses the runner and checks the existing reproducibility test; it does not train all six models on the full datasets.
