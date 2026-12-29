@@ -26,3 +26,5 @@ jobs:
         shell: Rscript {0}
         run: |
           source("tests/test_project_structure.R")
+          source("tests/test_data.R")
+          source("tests/test_models.R")
