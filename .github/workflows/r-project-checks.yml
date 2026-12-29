@@ -25,7 +25,7 @@ jobs:
       - name: Install model training dependency
         shell: Rscript {0}
         run: |
-          install.packages("randomForest", repos = "https://cloud.r-project.org")
+          install.packages(c("randomForest", "xgboost"), repos = "https://cloud.r-project.org")
 
       - name: Run base-R and model training checks
         shell: Rscript {0}
@@ -34,3 +34,4 @@ jobs:
           source("tests/test_data.R")
           source("tests/test_models.R")
           source("tests/test_training_reproducibility.R")
+          invisible(parse("scripts/train_all_models.R"))
