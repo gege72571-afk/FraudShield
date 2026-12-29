@@ -802,7 +802,91 @@ get_predictions <- function(result) {
 
 
   # ==========================================================
-  # 10. End Server
+  # 10. Transactions and Settings
+  # ==========================================================
+
+  # Show only saved predictions; this page does not claim to score
+  # newly entered transactions or retrain models.
+  output$transactions_table <- renderDT({
+
+    dataset <- input$transactions_dataset
+    result <- if (identical(dataset, "creditcard")) {
+      creditcard_result
+    } else {
+      paysim_result
+    }
+
+    predictions <- get_predictions(result)
+
+    if (is.null(predictions)) {
+      predictions <- empty_table(
+        paste(dataset, "saved predictions are unavailable")
+      )
+    }
+
+    limit <- tryCatch(
+      as.integer(settings_state()$results_limit),
+      error = function(e) 1000L
+    )
+
+    datatable(
+      head(predictions, max(1L, limit)),
+      options = list(pageLength = 10, scrollX = TRUE),
+      rownames = FALSE
+    )
+  })
+
+  settings_state <- reactiveVal(
+    tryCatch(
+      load_fraudshield_settings(),
+      error = function(e) get_fraudshield_settings()
+    )
+  )
+
+  observe({
+    current <- settings_state()
+    updateSelectInput(session, "setting_model_type",
+      selected = current$model_type)
+    updateSliderInput(session, "setting_threshold",
+      value = current$threshold)
+    updateSelectInput(session, "setting_dataset",
+      selected = current$dataset)
+    updateNumericInput(session, "setting_results_limit",
+      value = current$results_limit)
+  })
+
+  output$settings_status <- renderText({
+    "Settings are loaded. Save to apply changes for this project."
+  })
+
+  observeEvent(input$save_settings, {
+    current <- settings_state()
+    updates <- list(
+      model_type = input$setting_model_type,
+      threshold = input$setting_threshold,
+      dataset = input$setting_dataset,
+      results_limit = as.integer(input$setting_results_limit)
+    )
+
+    tryCatch({
+      updated <- update_fraudshield_settings(current, updates)
+      save_fraudshield_settings(updated)
+      settings_state(updated)
+      output$settings_status <- renderText({
+        paste("Settings saved successfully at", normalizePath(
+          "config/settings.rds", winslash = "/", mustWork = FALSE
+        ))
+      })
+    }, error = function(e) {
+      output$settings_status <- renderText({
+        paste("Could not save settings:", conditionMessage(e))
+      })
+    })
+  })
+
+
+  # ==========================================================
+  # 11. End Server
   # ==========================================================
 
 }
