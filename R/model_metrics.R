@@ -13,12 +13,15 @@ calculate_roc_auc <- function(actual, probability) {
       any(probability < 0 | probability > 1)) {
     stop("AUC requires matching binary labels and finite probabilities in [0, 1].")
   }
-  positive <- sum(actual == 1L)
-  negative <- sum(actual == 0L)
+  # Convert counts to double before multiplication to prevent 32-bit integer overflow.
+  positive <- as.numeric(sum(actual == 1L))
+  negative <- as.numeric(sum(actual == 0L))
   if (!positive || !negative) return(NA_real_)
   ranks <- rank(probability, ties.method = "average")
-  as.numeric((sum(ranks[actual == 1L]) - positive * (positive + 1) / 2) /
-               (positive * negative))
+  rank_sum <- sum(ranks[actual == 1L])
+  auc_numerator <- rank_sum - positive * (positive + 1) / 2
+  auc_denominator <- positive * negative
+  as.numeric(auc_numerator / auc_denominator)
 }
 
 score_fraud_probabilities <- function(actual, probability, threshold = 0.5) {
