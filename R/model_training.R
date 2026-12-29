@@ -71,7 +71,7 @@ train_fraud_random_forest <- function(
     train_idx <- unlist(lapply(levels(y), function(cl) {
       ids <- which(y == cl)
       if (length(ids) < 2) stop("Each CreditCard class needs at least two rows.")
-      sample(ids, max(1L, min(length(ids) - 1L, floor(0.8 * length(ids))))
+      sample(ids, max(1L, min(length(ids) - 1L, floor(0.8 * length(ids)))))
     }), use.names = FALSE)
     test_idx <- setdiff(seq_len(nrow(data)), train_idx)
   }
