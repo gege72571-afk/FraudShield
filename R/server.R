@@ -570,7 +570,7 @@ get_predictions <- function(result, dataset = NULL) {
 
   output$paysim_predictions_table <- renderDT({
 
-    data <- get_predictions(paysim_result)
+    data <- get_predictions(paysim_result, "paysim")
 
     if (is.null(data)) {
       data <- empty_table(
@@ -631,7 +631,7 @@ get_predictions <- function(result, dataset = NULL) {
 
   output$creditcard_distribution_plot <- renderPlotly({
 
-    predictions <- get_predictions(creditcard_result)
+    predictions <- get_predictions(creditcard_result, "creditcard")
 
     if (is.null(predictions) ||
         !"actual" %in% names(predictions)) {
@@ -669,7 +669,7 @@ get_predictions <- function(result, dataset = NULL) {
 
   output$creditcard_predictions_table <- renderDT({
 
-    data <- get_predictions(creditcard_result)
+    data <- get_predictions(creditcard_result, "creditcard")
 
     if (is.null(data)) {
       data <- empty_table(
