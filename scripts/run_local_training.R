@@ -52,9 +52,11 @@ if (length(missing)) {
 }
 
 run_project_script("scripts/validate_datasets.R")
-run_project_script("scripts/train_all_models.R")
 
 comparison_path <- "reports/all_models_comparison.csv"
+if (file.exists(comparison_path)) unlink(comparison_path)
+run_project_script("scripts/train_all_models.R")
+
 if (!file.exists(comparison_path)) {
   stop("Training ended without the expected comparison report: ", comparison_path)
 }
