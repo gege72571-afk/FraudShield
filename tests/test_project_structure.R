@@ -12,7 +12,7 @@ required_files <- c(
   "README.md",
   "R/model_metrics.R",
   "scripts/train_all_models.R",
-  "scripts/download_datasets.R",
+  "scripts/run_local_training.R",
   "scripts/validate_datasets.R",
   "scripts/prepare_tableau_data.R",
   "tests/test_model_metrics.R"
