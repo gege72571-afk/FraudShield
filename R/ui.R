@@ -84,49 +84,8 @@ fraud_ui <- dashboardPage(
   dashboardBody(
 
     tags$head(
-
-      tags$style(HTML("
-
-        .content-wrapper {
-          background-color: #f4f6f9;
-        }
-
-        .main-header .logo {
-          font-weight: bold;
-          font-size: 20px;
-        }
-
-        .box {
-          border-radius: 8px;
-          border-top-width: 3px;
-        }
-
-        .small-box {
-          border-radius: 8px;
-        }
-
-        .content-header h1 {
-          font-weight: bold;
-        }
-
-        .main-sidebar {
-          background-color: #202b3c;
-        }
-
-        .skin-blue .main-header .logo {
-          background-color: #172337;
-        }
-
-        .skin-blue .main-header .navbar {
-          background-color: #172337;
-        }
-
-        .skin-blue .sidebar-menu > li.active > a {
-          border-left-color: #00c0ef;
-        }
-
-      "))
-
+      tags$link(rel = "stylesheet", type = "text/css", href = "css/style.css"),
+      tags$script(src = "js/script.js")
     ),
 
 
