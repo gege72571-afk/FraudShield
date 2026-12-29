@@ -106,3 +106,28 @@ Rscript scripts/train_models.R path/to/paysim.csv path/to/creditcard.csv
 ```
 
 The script saves the trained result objects to `models/paysim_random_forest.rds` and `models/creditcard_random_forest.rds`. Do not commit private or licensed raw datasets. GitHub Actions runs a small synthetic-data training test twice with the same seed and checks that predictions, metrics, and feature importance are identical. This automated test verifies the training pipeline's reproducibility; it does not retrain the full original datasets because those files are not stored in the repository.
+
+
+## Training and comparing three algorithms
+
+The expanded training entry point is `scripts/train_all_models.R`. It trains **Logistic Regression**, **Random Forest**, and **XGBoost** separately for PaySim and Credit Card Fraud, then writes per-algorithm prediction files and comparison metrics.
+
+Install the additional dependencies in R 4.4.1:
+
+```r
+install.packages(c("randomForest", "xgboost"))
+```
+
+Run from the repository root:
+
+```sh
+Rscript scripts/train_all_models.R
+```
+
+Optional custom dataset paths:
+
+```sh
+Rscript scripts/train_all_models.R path/to/paysim.csv path/to/creditcard.csv
+```
+
+Outputs include six model artifacts under `models/`, per-algorithm prediction CSV files, per-dataset comparison files, and `reports/all_models_comparison.csv`. The reported AUC field is currently left as `NA`; accuracy, precision, recall, specificity, and F1 are calculated from the held-out test partition. The runner requires both original datasets, which are not included in this repository. GitHub Actions parses the runner and checks the existing reproducibility test; it does not train all six models on the full datasets.
