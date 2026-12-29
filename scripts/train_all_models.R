@@ -1,7 +1,7 @@
-# FraudShield: train and compare Logistic Regression, Random Forest and XGBoost.
+# FraudShield: train Logistic Regression, Random Forest and optional XGBoost.
 # Usage:
 #   Rscript scripts/train_all_models.R [paysim.csv] [creditcard.csv]
-# Requires: randomForest, xgboost
+# Requires: randomForest. XGBoost is optional when Windows policy blocks its DLL.
 
 args <- commandArgs(trailingOnly = TRUE)
 paysim_path <- if (length(args) >= 1) args[[1]] else "data/raw/paysim.csv"
@@ -11,12 +11,13 @@ source("R/data_processing.R")
 source("R/feature_engineering.R")
 source("R/model_training.R")
 
-required_packages <- c("randomForest", "xgboost")
-missing_packages <- required_packages[
-  !vapply(required_packages, requireNamespace, quietly = TRUE, FUN.VALUE = logical(1))
-]
-if (length(missing_packages)) {
-  stop("Install required packages: ", paste(missing_packages, collapse = ", "))
+if (!requireNamespace("randomForest", quietly = TRUE)) {
+  stop("Install the required package: randomForest")
+}
+xgboost_available <- requireNamespace("xgboost", quietly = TRUE)
+if (!xgboost_available) {
+  message("XGBoost is unavailable in this R session; it will be skipped. ",
+          "No XGBoost result or model artifact will be reported.")
 }
 
 set.seed(42)
@@ -96,18 +97,22 @@ train_dataset <- function(path, dataset) {
   rf_prob <- stats::predict(rf, newdata = x_test, type = "prob")[, "1"]
   results[["Random Forest"]] <- list(model = rf, probability = as.numeric(rf_prob))
 
-  # XGBoost
-  xgb_train <- as.matrix(x_train)
-  xgb_test <- as.matrix(x_test)
-  dtrain <- xgboost::xgb.DMatrix(xgb_train, label = as.integer(as.character(train_y)))
-  xgb <- xgboost::xgb.train(
-    params = list(objective = "binary:logistic", eval_metric = "aucpr",
-                  max_depth = 6, eta = 0.1, subsample = 0.8,
-                  colsample_bytree = 0.8, nthread = 1, seed = 42),
-    data = dtrain, nrounds = 100, verbose = 0
-  )
-  xgb_prob <- as.numeric(stats::predict(xgb, xgboost::xgb.DMatrix(xgb_test)))
-  results[["XGBoost"]] <- list(model = xgb, probability = xgb_prob)
+  # XGBoost (only when its DLL can be loaded under the current Windows policy)
+  if (xgboost_available) {
+    xgb_train <- as.matrix(x_train)
+    xgb_test <- as.matrix(x_test)
+    dtrain <- xgboost::xgb.DMatrix(
+      xgb_train, label = as.integer(as.character(train_y))
+    )
+    xgb <- xgboost::xgb.train(
+      params = list(objective = "binary:logistic", eval_metric = "aucpr",
+                    max_depth = 6, eta = 0.1, subsample = 0.8,
+                    colsample_bytree = 0.8, nthread = 1, seed = 42),
+      data = dtrain, nrounds = 100, verbose = 0
+    )
+    xgb_prob <- as.numeric(stats::predict(xgb, xgboost::xgb.DMatrix(xgb_test)))
+    results[["XGBoost"]] <- list(model = xgb, probability = xgb_prob)
+  }
 
   metric_rows <- lapply(names(results), function(algorithm) {
     item <- results[[algorithm]]
@@ -156,4 +161,7 @@ all_metrics <- rbind(
   train_dataset(creditcard_path, "creditcard")
 )
 write.csv(all_metrics, "reports/all_models_comparison.csv", row.names = FALSE)
-message("All three algorithms trained. Models and comparison reports saved.")
+trained_algorithms <- unique(all_metrics$Algorithm)
+message("Training completed for available algorithms: ",
+        paste(trained_algorithms, collapse = ", "),
+        ". Skipped algorithms are not represented as successful.")
