@@ -68,6 +68,18 @@ fraud_ui <- dashboardPage(
       ),
 
       menuItem(
+        "Transactions",
+        tabName = "transactions",
+        icon = icon("exchange-alt")
+      ),
+
+      menuItem(
+        "Settings",
+        tabName = "settings",
+        icon = icon("cogs")
+      ),
+
+      menuItem(
         "About Project",
         tabName = "about",
         icon = icon("info-circle")
@@ -478,7 +490,97 @@ fraud_ui <- dashboardPage(
 
 
       # ======================================================
-      # PAGE 6: ABOUT PROJECT
+      # PAGE 6: TRANSACTIONS
+      # ======================================================
+
+      tabItem(
+        tabName = "transactions",
+        h2("Transaction Predictions"),
+        p("Saved test-set predictions from the trained PaySim and Credit Card models."),
+        fluidRow(
+          box(
+            title = "Dataset",
+            status = "primary",
+            solidHeader = TRUE,
+            width = 3,
+            selectInput(
+              "transactions_dataset",
+              "Select dataset",
+              choices = c("PaySim" = "paysim", "Credit Card" = "creditcard"),
+              selected = "paysim"
+            )
+          )
+        ),
+        fluidRow(
+          box(
+            title = "Saved Predictions",
+            status = "primary",
+            solidHeader = TRUE,
+            width = 12,
+            DTOutput("transactions_table")
+          )
+        )
+      ),
+
+      # ======================================================
+      # PAGE 7: SETTINGS
+      # ======================================================
+
+      tabItem(
+        tabName = "settings",
+        h2("Project Settings"),
+        p("Choose the default analysis settings. Changes are saved to config/settings.rds."),
+        fluidRow(
+          box(
+            title = "Detection Settings",
+            status = "primary",
+            solidHeader = TRUE,
+            width = 6,
+            selectInput(
+              "setting_model_type",
+              "Model type",
+              choices = c(
+                "Random Forest" = "random_forest",
+                "XGBoost" = "xgboost",
+                "Logistic Regression" = "logistic"
+              )
+            ),
+            sliderInput(
+              "setting_threshold",
+              "Fraud probability threshold",
+              min = 0.05,
+              max = 0.95,
+              value = 0.5,
+              step = 0.05
+            ),
+            selectInput(
+              "setting_dataset",
+              "Default dataset",
+              choices = c("PaySim" = "paysim", "Credit Card" = "creditcard")
+            ),
+            numericInput(
+              "setting_results_limit",
+              "Maximum rows shown",
+              value = 1000,
+              min = 10,
+              max = 10000,
+              step = 10
+            ),
+            actionButton(
+              "save_settings",
+              "Save Settings",
+              icon = icon("save"),
+              class = "btn-primary"
+            ),
+            br(),
+            br(),
+            verbatimTextOutput("settings_status")
+          )
+        )
+      ),
+
+      # ======================================================
+      # PAGE 8: ABOUT PROJECT
       # ======================================================
 
       tabItem(
