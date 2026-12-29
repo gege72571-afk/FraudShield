@@ -1,0 +1,2 @@
+# Keep renv.lock in GitHub for project reproducibility, but do not use it for deployment dependency capture.
+renv.lock
