@@ -23,37 +23,7 @@ set.seed(42)
 dir.create("models", recursive = TRUE, showWarnings = FALSE)
 dir.create("reports", recursive = TRUE, showWarnings = FALSE)
 
-safe_divide <- function(a, b) if (b == 0) 0 else as.numeric(a / b)
-
-# Rank-based ROC AUC; handles tied probabilities without extra packages.
-calculate_auc <- function(actual, probability) {
-  actual <- as.integer(as.character(actual))
-  positive <- sum(actual == 1)
-  negative <- sum(actual == 0)
-  if (positive == 0 || negative == 0) return(NA_real_)
-  ranks <- rank(probability, ties.method = "average")
-  as.numeric((sum(ranks[actual == 1]) - positive * (positive + 1) / 2) /
-               (positive * negative))
-}
-
-score_predictions <- function(actual, probability, threshold = 0.5) {
-  actual <- as.integer(as.character(actual))
-  predicted <- as.integer(probability >= threshold)
-  tp <- sum(actual == 1 & predicted == 1)
-  tn <- sum(actual == 0 & predicted == 0)
-  fp <- sum(actual == 0 & predicted == 1)
-  fn <- sum(actual == 1 & predicted == 0)
-  precision <- safe_divide(tp, tp + fp)
-  recall <- safe_divide(tp, tp + fn)
-  data.frame(
-    Accuracy = safe_divide(tp + tn, length(actual)),
-    Precision = precision,
-    Recall = recall,
-    Specificity = safe_divide(tn, tn + fp),
-    F1 = safe_divide(2 * precision * recall, precision + recall),
-    AUC = calculate_auc(actual, probability)
-  )
-}
+source("R/model_metrics.R")
 
 train_dataset <- function(path, dataset) {
   message("Preparing ", dataset, " from ", path)
@@ -145,7 +115,7 @@ train_dataset <- function(path, dataset) {
         any(!is.finite(item$probability))) {
       stop(dataset, " / ", algorithm, ": invalid prediction probabilities.")
     }
-    metrics <- score_predictions(test_y, item$probability)
+    metrics <- score_fraud_probabilities(test_y, item$probability)
     metrics$Dataset <- dataset
     metrics$Algorithm <- algorithm
     metrics$Training_Rows <- length(selected)
