@@ -855,8 +855,12 @@ get_predictions <- function(result) {
       value = current$results_limit)
   })
 
-  output$settings_status <- renderText({
+  settings_status <- reactiveVal(
     "Settings are loaded. Save to apply changes for this project."
+  )
+
+  output$settings_status <- renderText({
+    settings_status()
   })
 
   observeEvent(input$save_settings, {
@@ -872,15 +876,19 @@ get_predictions <- function(result) {
       updated <- update_fraudshield_settings(current, updates)
       save_fraudshield_settings(updated)
       settings_state(updated)
-      output$settings_status <- renderText({
-        paste("Settings saved successfully at", normalizePath(
-          "config/settings.rds", winslash = "/", mustWork = FALSE
-        ))
-      })
+      settings_status(paste(
+        "Settings saved successfully at",
+        normalizePath(
+          "config/settings.rds",
+          winslash = "/",
+          mustWork = FALSE
+        )
+      ))
     }, error = function(e) {
-      output$settings_status <- renderText({
-        paste("Could not save settings:", conditionMessage(e))
-      })
+      settings_status(paste(
+        "Could not save settings:",
+        conditionMessage(e)
+      ))
     })
   })
 
