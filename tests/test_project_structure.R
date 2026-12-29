@@ -15,7 +15,8 @@ required_files <- c(
   "scripts/run_local_training.R",
   "scripts/validate_datasets.R",
   "scripts/prepare_tableau_data.R",
-  "tests/test_model_metrics.R"
+  "tests/test_model_metrics.R",
+  "reports/all_models_comparison.csv"
 )
 missing <- required_files[!file.exists(file.path(root, required_files))]
 if (length(missing)) {
@@ -126,5 +127,35 @@ stopifnot(
   identical(reloaded$results_limit, 250L)
 )
 unlink(settings_file)
+
+# Validate the published four-model comparison report.
+comparison_report <- read.csv(
+  file.path(root, "reports/all_models_comparison.csv"),
+  check.names = FALSE
+)
+required_metrics <- c(
+  "Dataset", "Algorithm", "Accuracy", "Precision",
+  "Recall", "Specificity", "F1", "AUC"
+)
+if (!all(required_metrics %in% names(comparison_report))) {
+  stop("The all-model comparison report is missing required columns.")
+}
+expected_pairs <- c(
+  "PaySim / Logistic Regression",
+  "PaySim / Random Forest",
+  "Credit Card / Logistic Regression",
+  "Credit Card / Random Forest"
+)
+actual_pairs <- paste(comparison_report$Dataset, comparison_report$Algorithm, sep = " / ")
+if (nrow(comparison_report) != 4L ||
+    !setequal(actual_pairs, expected_pairs)) {
+  stop("The comparison report must contain the four verified dataset/model pairs.")
+}
+metric_columns <- c("Accuracy", "Precision", "Recall", "Specificity", "F1", "AUC")
+metric_values <- as.matrix(comparison_report[metric_columns])
+if (any(!is.finite(metric_values)) ||
+    any(metric_values < 0 | metric_values > 1)) {
+  stop("Comparison metrics must be finite values between 0 and 1.")
+}
 
 message("FraudShield repository checks passed: required files exist, R files parse, frontend assets are linked, and settings validation works.")
