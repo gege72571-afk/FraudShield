@@ -59,8 +59,12 @@ if (length(copied) != length(project_items) || !all(copied)) {
   stop("Could not create the temporary deployment copy.")
 }
 
+previous_packrat_option <- getOption("rsconnect.packrat")
+options(rsconnect.packrat = TRUE)
+
 tryCatch(
   {
+    # Use rsconnect's legacy dependency scanner to avoid renv snapshot prompts.
     rsconnect::writeManifest(appDir = staging_dir)
     staged_manifest <- file.path(staging_dir, "manifest.json")
     if (!file.exists(staged_manifest)) {
