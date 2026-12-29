@@ -3,6 +3,7 @@
 #   Rscript scripts/download_datasets.R
 #
 # Files are stored locally in data/raw/ and are intentionally git-ignored.
+# Full training is run by .github/workflows/full-model-training.yml.
 # PaySim is distributed under CC BY-SA 4.0 by the Hugging Face mirror.
 # Credit Card Fraud is distributed under MIT by the Hugging Face mirror.
 
