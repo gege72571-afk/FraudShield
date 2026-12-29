@@ -265,11 +265,21 @@ get_predictions <- function(result) {
   # Build a comparison table
   build_comparison <- function() {
 
-    saved_comparison <- load_report(
-      "model_comparison.csv"
-    )
+    # Prefer the latest six-model comparison report; retain the
+    # original Random Forest report as a backward-compatible fallback.
+    saved_comparison <- load_report("all_models_comparison.csv")
+    if (is.null(saved_comparison)) {
+      saved_comparison <- load_report("model_comparison.csv")
+    }
 
     if (!is.null(saved_comparison)) {
+      if (all(c("Dataset", "Algorithm") %in% names(saved_comparison))) {
+        saved_comparison$Comparison_Label <- paste(
+          saved_comparison$Dataset,
+          saved_comparison$Algorithm,
+          sep = " / "
+        )
+      }
       return(saved_comparison)
     }
 
