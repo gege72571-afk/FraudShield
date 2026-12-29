@@ -76,3 +76,33 @@ The repository includes prepared CSV reports under `reports/`. See [tableau/TABL
 - **Reports:** list and download generated CSV reports.
 - **Transactions:** browse saved model predictions. This is not a live transaction-scoring form.
 - **Settings:** save the preferred model label, threshold, default dataset, and displayed-row limit. These settings are persisted locally in `config/settings.rds`; they do not automatically retrain models.
+
+
+## Reproducible model training
+
+The training entry point is `scripts/train_models.R`. It rebuilds the PaySim and Credit Card Random Forest models from the original CSV datasets, using a fixed random seed (`42`), 300 trees, and a fraud threshold of 0.50. It also regenerates per-dataset metrics, feature-importance CSV files, prediction CSV files, and `reports/model_comparison.csv`.
+
+Expected input files (the datasets are not committed to this repository):
+
+- `data/raw/paysim.csv` — PaySim CSV with the required PaySim columns documented in `R/data_processing.R`.
+- `data/raw/creditcard.csv` — Credit Card Fraud CSV with `Time`, `Amount`, `Class`, and `V1` through `V28`.
+
+Install the training dependency in R 4.4.1:
+
+```r
+install.packages("randomForest")
+```
+
+Run from the repository root:
+
+```sh
+Rscript scripts/train_models.R
+```
+
+Optional custom input paths:
+
+```sh
+Rscript scripts/train_models.R path/to/paysim.csv path/to/creditcard.csv
+```
+
+The script saves the trained result objects to `models/paysim_random_forest.rds` and `models/creditcard_random_forest.rds`. Do not commit private or licensed raw datasets. GitHub Actions runs a small synthetic-data training test twice with the same seed and checks that predictions, metrics, and feature importance are identical. This automated test verifies the training pipeline's reproducibility; it does not retrain the full original datasets because those files are not stored in the repository.
