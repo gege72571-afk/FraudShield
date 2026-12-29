@@ -145,3 +145,8 @@ Outputs include six model artifacts under `models/`, per-algorithm prediction CS
 ### Evaluation metrics and automated checks
 
 The three-algorithm runner uses shared metric functions in `R/model_metrics.R`. ROC AUC is calculated from probability ranks (with average ranks for ties), so it does not require an additional package. The CI suite tests perfect, reversed, tied, and mixed rankings, as well as invalid inputs and the classification metrics. These unit tests do not replace training on the original full datasets.
+
+
+### Shiny model comparison
+
+The Shiny Model Comparison page reads `reports/all_models_comparison.csv` when it exists and shows each dataset/algorithm pair with its metric results, including ROC AUC. It falls back to the earlier Random Forest comparison report until the three-algorithm training output is available.
