@@ -36,6 +36,20 @@ shiny::runApp()
 
 The Transactions page displays saved model predictions; it is not a live transaction-scoring service. Settings are stored locally and do not automatically retrain models.
 
+## Publish the Shiny application
+
+The application can be published to shinyapps.io without changing the local R version. First register the account in the same R installation using the R command copied directly from the shinyapps.io **Tokens → With R** page. Never commit or share the token or secret.
+
+After running the full local training pipeline and confirming that the generated model and prediction files are present, open the project root in RStudio and run:
+
+```r
+source("scripts/deploy_shinyapps.R")
+```
+
+The deployment helper checks the required app, model, report, and account files before calling `rsconnect::deployApp()`. It stops with a clear message if account registration or training outputs are missing. The public application URL becomes available only after shinyapps.io confirms a successful deployment:
+
+`https://fraudshield-project.shinyapps.io/fraudshield/`
+
 ## Local datasets
 
 The original CSV files are intentionally **not committed** to GitHub. Keep them on your computer and do not upload raw datasets or private transaction data to this repository.
