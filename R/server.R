@@ -822,6 +822,14 @@ get_predictions <- function(result) {
       predictions <- empty_table(
         paste(dataset, "saved predictions are unavailable")
       )
+    } else if ("fraud_probability" %in% names(predictions)) {
+      # Reapply the user-selected threshold to stored probabilities.
+      threshold <- settings_state()$threshold
+      predictions$predicted <- ifelse(
+        predictions$fraud_probability >= threshold,
+        "Fraud",
+        "Normal"
+      )
     }
 
     limit <- tryCatch(
@@ -850,6 +858,8 @@ get_predictions <- function(result) {
     updateSliderInput(session, "setting_threshold",
       value = current$threshold)
     updateSelectInput(session, "setting_dataset",
+      selected = current$dataset)
+    updateSelectInput(session, "transactions_dataset",
       selected = current$dataset)
     updateNumericInput(session, "setting_results_limit",
       value = current$results_limit)
