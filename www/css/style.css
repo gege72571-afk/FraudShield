@@ -1,0 +1,24 @@
+/* FraudShield — dark, responsive dashboard theme */
+:root{--fs-bg:#0b1220;--fs-surface:#111c2e;--fs-surface-2:#17253a;--fs-border:rgba(148,163,184,.16);--fs-text:#e7edf7;--fs-muted:#9aabc2;--fs-accent:#38bdf8}
+body,.content-wrapper,.right-side{background:var(--fs-bg)!important;color:var(--fs-text);font-family:Inter,"Segoe UI",Arial,sans-serif}
+.main-header .logo,.main-header .navbar{background:#0e192a!important;border-bottom:1px solid var(--fs-border)}
+.main-header .logo{color:#f8fafc!important;font-weight:750;font-size:19px}
+.main-sidebar{background:#0e192a!important;border-right:1px solid var(--fs-border)}
+.sidebar-menu>li>a{color:#aebdd1!important;border-left:3px solid transparent;padding:13px 12px;transition:background .18s ease}
+.sidebar-menu>li>a:hover{background:#17263b!important;color:#fff!important}
+.sidebar-menu>li.active>a{background:linear-gradient(90deg,rgba(56,189,248,.18),rgba(56,189,248,.04))!important;color:#f8fafc!important;border-left-color:var(--fs-accent)!important;font-weight:650}
+.sidebar-menu .treeview-menu{background:#0b1423!important}
+.content{padding:18px 24px 28px}.content-header{padding:22px 24px 4px}
+.content-header h1,.content h2,.content h3{color:var(--fs-text);font-weight:700}
+.content p{color:var(--fs-muted);line-height:1.65}
+.box{background:var(--fs-surface)!important;color:var(--fs-text)!important;border:1px solid var(--fs-border)!important;border-top:2px solid rgba(56,189,248,.65)!important;border-radius:12px!important;box-shadow:0 10px 30px rgba(0,0,0,.16)!important}
+.box-header{border-bottom:1px solid var(--fs-border)!important;padding:14px 16px!important}.box-title{color:#edf4ff!important;font-size:15px;font-weight:650}.box-body{padding:17px!important}
+.small-box{border-radius:12px!important;box-shadow:0 10px 26px rgba(0,0,0,.16);overflow:hidden}.small-box h3,.small-box p{color:#fff!important}.small-box .icon{color:rgba(255,255,255,.18)!important}
+.bg-aqua,.bg-blue{background:linear-gradient(135deg,#087eaa,#155e9b)!important}.bg-green{background:linear-gradient(135deg,#047857,#0f766e)!important}.bg-yellow{background:linear-gradient(135deg,#b7791f,#a16207)!important}.bg-red{background:linear-gradient(135deg,#be123c,#9f1239)!important}
+.table,table.dataTable{color:var(--fs-text)!important;background:transparent!important}.table>thead>tr>th,table.dataTable thead th{background:#1a2a40!important;color:#dce8f8!important;border-bottom:1px solid var(--fs-border)!important}.table>tbody>tr>td,table.dataTable tbody td{border-top:1px solid var(--fs-border)!important}
+table.dataTable tbody tr{background:transparent!important}.dataTables_wrapper,.dataTables_info,.dataTables_length,.dataTables_filter,.dataTables_paginate{color:var(--fs-muted)!important}
+.dataTables_wrapper input,.dataTables_wrapper select,.form-control{background:#0c1728!important;color:var(--fs-text)!important;border:1px solid #30435d!important;border-radius:7px!important}
+.form-control:focus{border-color:var(--fs-accent)!important;box-shadow:0 0 0 2px rgba(56,189,248,.13)!important}label{color:#cbd8e8;font-weight:600}
+.btn{border-radius:7px!important;font-weight:600}.btn-primary{background:#087eaa!important;border-color:#087eaa!important}.btn-primary:hover{background:#0e7490!important}
+a{color:#7dd3fc}a:hover{color:#bae6fd}hr{border-color:var(--fs-border)}
+@media(max-width:767px){.content{padding:12px 10px 22px}.content-header{padding:16px 12px 2px}.box-body{padding:12px!important}.main-header .logo{font-size:17px}.small-box h3{font-size:25px}}
