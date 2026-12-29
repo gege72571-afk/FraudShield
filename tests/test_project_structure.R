@@ -5,6 +5,8 @@ required_files <- c(
   "app.R",
   "R/ui.R",
   "R/server.R",
+  "R/modules/transactions.R",
+  "R/modules/settings.R",
   "www/css/style.css",
   "www/js/script.js",
   "README.md"
@@ -44,6 +46,23 @@ if (!grepl('href = "css/style\\.css"', ui)) {
 }
 if (!grepl('src = "js/script\\.js"', ui)) {
   stop("R/ui.R does not reference www/js/script.js.")
+}
+
+if (!grepl('tabName = "transactions"', ui) ||
+    !grepl('tabName = "settings"', ui)) {
+  stop("Transactions or Settings page is missing from the UI.")
+}
+
+server <- paste(readLines(file.path(root, "R/server.R"), warn = FALSE), collapse = "\n")
+if (!grepl('output\\$transactions_table', server) ||
+    !grepl('input\\$save_settings', server)) {
+  stop("Transactions or Settings server handlers are missing.")
+}
+
+app <- paste(readLines(file.path(root, "app.R"), warn = FALSE), collapse = "\n")
+if (!grepl('R/modules/settings.R', app) ||
+    !grepl('R/modules/transactions.R', app)) {
+  stop("Transactions and Settings modules are not sourced by app.R.")
 }
 
 css <- readLines(file.path(root, "www/css/style.css"), warn = FALSE)
