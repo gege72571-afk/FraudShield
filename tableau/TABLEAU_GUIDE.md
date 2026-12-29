@@ -74,7 +74,28 @@ Add clear titles, dataset names, metric definitions, and source-file notes. Use 
 - Confirm the CSV column names and values in Tableau's Data Source tab before building each worksheet.
 - Do not infer missing rows or create transaction-level records from summary reports.
 
-## 5. Deliverable checklist
+## 6. Regenerate Tableau summary data
+
+When the original PaySim and Credit Card CSV files are available under `data/raw/`, run this from the repository root:
+
+```sh
+Rscript scripts/prepare_tableau_data.R
+```
+
+The script creates the following compact files in `reports/tableau/`:
+
+- `dataset_quality.csv`
+- `fraud_distribution.csv`
+- `fraud_amounts.csv`
+- `paysim_fraud_by_type.csv`
+- `paysim_fraud_by_step.csv`
+- `creditcard_fraud_by_hour.csv`
+
+For the three-algorithm model comparison, use `reports/all_models_comparison.csv` after running `Rscript scripts/train_all_models.R`. It contains one row per dataset/algorithm pair and includes Accuracy, Precision, Recall, Specificity, F1, and ROC AUC. The older `reports/model_comparison.csv` is the Random Forest-only comparison.
+
+The summary export script and model training script require the original raw datasets; the repository does not contain those source CSVs. The Tableau workbook itself must still be created and saved separately in Tableau Desktop.
+
+## 7. Deliverable checklist
 
 - [ ] Connect each CSV listed above.
 - [ ] Build the recommended worksheets.
