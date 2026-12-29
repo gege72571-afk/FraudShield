@@ -22,9 +22,15 @@ jobs:
         with:
           r-version: "4.4.1"
 
-      - name: Run base-R project checks
+      - name: Install model training dependency
+        shell: Rscript {0}
+        run: |
+          install.packages("randomForest", repos = "https://cloud.r-project.org")
+
+      - name: Run base-R and model training checks
         shell: Rscript {0}
         run: |
           source("tests/test_project_structure.R")
           source("tests/test_data.R")
           source("tests/test_models.R")
+          source("tests/test_training_reproducibility.R")
