@@ -9,7 +9,11 @@ required_files <- c(
   "R/modules/settings.R",
   "www/css/style.css",
   "www/js/script.js",
-  "README.md"
+  "README.md",
+  "R/model_metrics.R",
+  "scripts/train_all_models.R",
+  "scripts/validate_datasets.R",
+  "tests/test_model_metrics.R"
 )
 missing <- required_files[!file.exists(file.path(root, required_files))]
 if (length(missing)) {
