@@ -150,3 +150,14 @@ The three-algorithm runner uses shared metric functions in `R/model_metrics.R`. 
 ### Shiny model comparison
 
 The Shiny Model Comparison page reads `reports/all_models_comparison.csv` when it exists and shows each dataset/algorithm pair with its metric results, including ROC AUC. It falls back to the earlier Random Forest comparison report until the three-algorithm training output is available.
+
+
+### Reproducible Tableau data exports
+
+After placing both original CSV files in `data/raw/`, generate compact summary tables for Tableau with:
+
+```sh
+Rscript scripts/prepare_tableau_data.R
+```
+
+The script writes dataset quality, fraud distribution, transaction amounts, PaySim fraud by type and step, and Credit Card fraud by hour to `reports/tableau/`. These are aggregated analysis tables, not a packaged Tableau workbook; the workbook still needs to be assembled and saved in Tableau Desktop.
