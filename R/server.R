@@ -107,13 +107,34 @@ fraud_server <- function(input, output, session) {
 
 
   # Extract predictions
-get_predictions <- function(result) {
+get_predictions <- function(result, dataset = NULL) {
 
-  if (is.null(result) || is.null(result$predictions)) {
+  if (is.null(result)) {
     return(NULL)
   }
 
-  predictions <- as.data.frame(result$predictions)
+  predictions <- result$predictions
+
+  # The training pipeline stores held-out predictions as CSV files,
+  # while model RDS artifacts contain the fitted model and metrics.
+  if (is.null(predictions) && !is.null(dataset)) {
+    prediction_file <- file.path(
+      reports_dir,
+      paste0(dataset, "_random_forest_predictions.csv")
+    )
+    if (file.exists(prediction_file)) {
+      predictions <- tryCatch(
+        read.csv(prediction_file, check.names = FALSE),
+        error = function(e) NULL
+      )
+    }
+  }
+
+  if (is.null(predictions)) {
+    return(NULL)
+  }
+
+  predictions <- as.data.frame(predictions)
   names(predictions) <- tolower(names(predictions))
 
   for (col in intersect(c("actual", "predicted"), names(predictions))) {
@@ -133,12 +154,27 @@ get_predictions <- function(result) {
   # Extract feature importance
   get_importance <- function(result) {
 
-    if (is.null(result) ||
-        is.null(result$importance)) {
+    if (is.null(result)) {
       return(NULL)
     }
 
-    importance <- as.data.frame(result$importance)
+    importance_data <- result$importance
+
+    # Random Forest importance is available on the fitted model object.
+    if (is.null(importance_data) &&
+        !is.null(result$model) &&
+        requireNamespace("randomForest", quietly = TRUE)) {
+      importance_data <- tryCatch(
+        randomForest::importance(result$model),
+        error = function(e) NULL
+      )
+    }
+
+    if (is.null(importance_data)) {
+      return(NULL)
+    }
+
+    importance <- as.data.frame(importance_data)
 
     if (nrow(importance) == 0) {
       return(NULL)
@@ -367,7 +403,7 @@ get_predictions <- function(result) {
 
   output$fraud_transactions <- renderValueBox({
 
-    predictions <- get_predictions(paysim_result)
+    predictions <- get_predictions(paysim_result, "paysim")
 
     fraud_count <- NA_real_
 
@@ -559,7 +595,7 @@ get_predictions <- function(result) {
 
   output$creditcard_summary <- renderDT({
 
-    predictions <- get_predictions(creditcard_result)
+    predictions <- get_predictions(creditcard_result, "creditcard")
 
     if (is.null(predictions)) {
 
@@ -831,7 +867,7 @@ get_predictions <- function(result) {
       paysim_result
     }
 
-    predictions <- get_predictions(result)
+    predictions <- get_predictions(result, dataset)
 
     if (is.null(predictions)) {
       predictions <- empty_table(
