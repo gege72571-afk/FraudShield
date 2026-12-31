@@ -95,6 +95,16 @@ if (!grepl("paysim_random_forest_feature_importance.csv", training_script) ||
   stop("The training pipeline does not export both Random Forest feature-importance reports.")
 }
 
+importance_script <- paste(
+  readLines(file.path(root, "scripts/export_feature_importance.R"), warn = FALSE),
+  collapse = "\\n"
+)
+if (!grepl("paysim_random_forest_feature_importance.csv", importance_script) ||
+    !grepl("creditcard_random_forest_feature_importance.csv", importance_script) ||
+    !grepl("readRDS", importance_script)) {
+  stop("The standalone feature-importance exporter is incomplete.")
+}
+
 app <- paste(readLines(file.path(root, "app.R"), warn = FALSE), collapse = "\n")
 if (!grepl('R/modules/settings.R', app) ||
     !grepl('R/modules/transactions.R', app)) {
