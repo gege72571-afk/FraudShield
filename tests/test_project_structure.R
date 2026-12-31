@@ -83,6 +83,18 @@ if (!grepl('recursive = TRUE', server)) {
   stop("The Reports page must include CSV files in nested report folders.")
 }
 
+# The local training pipeline must export both Random Forest importance files
+# so the Tableau feature-importance worksheet has real source data.
+training_script <- paste(
+  readLines(file.path(root, "scripts/train_all_models.R"), warn = FALSE),
+  collapse = "\\n"
+)
+if (!grepl("paysim_random_forest_feature_importance.csv", training_script) ||
+    !grepl("creditcard_random_forest_feature_importance.csv", training_script) ||
+    !grepl("randomForest::importance", training_script)) {
+  stop("The training pipeline does not export both Random Forest feature-importance reports.")
+}
+
 app <- paste(readLines(file.path(root, "app.R"), warn = FALSE), collapse = "\n")
 if (!grepl('R/modules/settings.R', app) ||
     !grepl('R/modules/transactions.R', app)) {
