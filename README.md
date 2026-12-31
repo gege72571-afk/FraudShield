@@ -102,7 +102,13 @@ This creates compact Tableau-ready CSV files under `reports/tableau/`:
 - `paysim_fraud_by_step.csv`
 - `creditcard_fraud_by_hour.csv`
 
-Use `reports/all_models_comparison.csv` for model comparisons after local training. See [tableau/TABLEAU_GUIDE.md](tableau/TABLEAU_GUIDE.md) for worksheet and dashboard instructions.
+Use `reports/all_models_comparison.csv` for model comparisons after local training. To export feature-importance CSVs from already-saved Random Forest models without retraining, run:
+
+```r
+source("scripts/export_feature_importance.R")
+```
+
+See [tableau/TABLEAU_GUIDE.md](tableau/TABLEAU_GUIDE.md) for worksheet and interactive dashboard instructions.
 
 ## Automated checks
 
