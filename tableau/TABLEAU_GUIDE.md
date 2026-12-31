@@ -12,6 +12,13 @@ source("scripts/run_local_tableau_prep.R")
 
 If the CSV files are stored elsewhere, edit the two paths at the top of `scripts/run_local_tableau_prep.R`. The script verifies that all six output files were created.
 
+After model training, export feature-importance files from the saved Random Forest models without retraining:
+
+```r
+source("scripts/export_feature_importance.R")
+```
+
+
 ## 2. Data sources
 
 Connect to each CSV as a separate Tableau data source. Do not join summary tables unless a valid common key has been confirmed.
