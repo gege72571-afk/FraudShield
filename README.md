@@ -5,8 +5,8 @@ FraudShield is an academic financial-fraud analysis project built with R, Shiny,
 ## Project scope
 
 - **R:** data validation, feature engineering, model training, evaluation, and report generation.
-- **Shiny:** interactive application for exploring reports, saved predictions, transactions, and local settings.
-- **Tableau:** course visualization deliverables and dashboards.
+- **Shiny:** optional local application; its launch is deferred while Windows Application Control blocks a required DLL.
+- **Tableau:** primary interactive visualization deliverable for the course, including filters, tooltips, and dashboard actions.
 
 ## Repository structure
 
@@ -78,7 +78,9 @@ Expected outputs include:
 
 - `reports/dataset_validation.csv`
 - `reports/all_models_comparison.csv`
-- Per-model prediction CSV files under `reports/`
+- Per-model held-out prediction CSV files under `reports/`
+- `reports/paysim_random_forest_feature_importance.csv`
+- `reports/creditcard_random_forest_feature_importance.csv`
 - Trained model artifacts under `models/`
 
 The runner uses the active R installation and does not download datasets, change the R version, or bypass Windows security controls.
