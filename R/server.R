@@ -373,6 +373,16 @@ get_predictions <- function(result, dataset = NULL) {
   } else {
     NULL
   }
+  creditcard_quality <- if (!is.null(validation_report) &&
+                            "Dataset" %in% names(validation_report)) {
+    validation_report[
+      tolower(validation_report$Dataset) == "creditcard",
+      ,
+      drop = FALSE
+    ]
+  } else {
+    NULL
+  }
 
   distribution_report <- load_report("reports/tableau/fraud_distribution.csv")
   paysim_distribution <- if (!is.null(distribution_report) &&
@@ -385,10 +395,21 @@ get_predictions <- function(result, dataset = NULL) {
   } else {
     NULL
   }
+  creditcard_distribution <- if (!is.null(distribution_report) &&
+                                 "Dataset" %in% names(distribution_report)) {
+    distribution_report[
+      distribution_report$Dataset == "Credit Card",
+      ,
+      drop = FALSE
+    ]
+  } else {
+    NULL
+  }
 
   paysim_by_type <- load_report("reports/tableau/paysim_fraud_by_type.csv")
   paysim_by_step <- load_report("reports/tableau/paysim_fraud_by_step.csv")
   paysim_amounts <- load_report("reports/tableau/fraud_amounts.csv")
+  creditcard_by_hour <- load_report("reports/tableau/creditcard_fraud_by_hour.csv")
 
   comparison_data <- build_comparison()
 
@@ -620,35 +641,14 @@ get_predictions <- function(result, dataset = NULL) {
 
   output$creditcard_summary <- renderDT({
 
-    predictions <- get_predictions(creditcard_result, "creditcard")
-
-    if (is.null(predictions)) {
-
-      data <- empty_table(
-        "Credit Card predictions are unavailable"
-      )
-
-    } else {
-
-      data <- data.frame(
-        Total_Test_Transactions = nrow(predictions),
-        Normal = sum(
-          as.character(predictions$actual) == "Normal",
-          na.rm = TRUE
-        ),
-        Fraud = sum(
-          as.character(predictions$actual) == "Fraud",
-          na.rm = TRUE
-        )
-      )
+    data <- creditcard_quality
+    if (is.null(data) || nrow(data) == 0) {
+      data <- empty_table("Credit Card dataset quality report is unavailable")
     }
 
     datatable(
       data,
-      options = list(
-        pageLength = 5,
-        scrollX = TRUE
-      ),
+      options = list(pageLength = 5, scrollX = TRUE),
       rownames = FALSE
     )
   })
@@ -656,32 +656,43 @@ get_predictions <- function(result, dataset = NULL) {
 
   output$creditcard_distribution_plot <- renderPlotly({
 
-    predictions <- get_predictions(creditcard_result, "creditcard")
-
-    if (is.null(predictions) ||
-        !"actual" %in% names(predictions)) {
+    if (is.null(creditcard_distribution) ||
+        !all(c("Transaction_Type", "Count") %in% names(creditcard_distribution))) {
       return(plotly_empty())
     }
 
-    distribution <- as.data.frame(
-      table(predictions$actual)
-    )
-
-    names(distribution) <- c(
-      "Transaction",
-      "Count"
-    )
-
     plot_ly(
-      distribution,
-      x = ~Transaction,
+      creditcard_distribution,
+      x = ~Transaction_Type,
       y = ~Count,
-      type = "bar"
+      type = "bar",
+      marker = list(color = c("#2E86AB", "#D9534F"))
     ) %>%
       layout(
-        title = "Credit Card Transaction Distribution",
+        title = "Credit Card Normal vs Fraud (Full Dataset)",
         xaxis = list(title = ""),
         yaxis = list(title = "Number of Transactions")
+      )
+  })
+
+  output$creditcard_hour_plot <- renderPlotly({
+
+    if (is.null(creditcard_by_hour) ||
+        !all(c("Hour", "Fraud_Transactions") %in% names(creditcard_by_hour))) {
+      return(plotly_empty())
+    }
+
+    plot_ly(
+      creditcard_by_hour,
+      x = ~Hour,
+      y = ~Fraud_Transactions,
+      type = "bar",
+      marker = list(color = "#D9534F")
+    ) %>%
+      layout(
+        title = "Credit Card Fraud by Hour",
+        xaxis = list(title = "Hour of Day", dtick = 1),
+        yaxis = list(title = "Fraud Transactions")
       )
   })
 
@@ -798,6 +809,7 @@ get_predictions <- function(result, dataset = NULL) {
     list.files(
       reports_dir,
       pattern = "\\.csv$",
+      recursive = TRUE,
       full.names = FALSE
     )
   })
