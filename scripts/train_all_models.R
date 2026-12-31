@@ -141,6 +141,36 @@ train_dataset <- function(path, dataset) {
       seed = 42, metrics = comparison[comparison$Algorithm == algorithm, ]
     )
     saveRDS(artifact, file.path("models", paste0(dataset, "_", safe_name, ".rds")))
+
+    # Export Random Forest feature importance as a Tableau-ready CSV.
+    if (identical(algorithm, "Random Forest")) {
+      importance_matrix <- randomForest::importance(results[[algorithm]]$model)
+      importance_table <- data.frame(
+        Feature = rownames(importance_matrix),
+        importance_matrix,
+        row.names = NULL,
+        check.names = FALSE
+      )
+      importance_columns <- setdiff(names(importance_table), "Feature")
+      if (length(importance_columns)) {
+        sort_column <- if ("MeanDecreaseGini" %in% importance_columns) {
+          "MeanDecreaseGini"
+        } else {
+          importance_columns[[1]]
+        }
+        importance_table <- importance_table[
+          order(importance_table[[sort_column]], decreasing = TRUE),
+          ,
+          drop = FALSE
+        ]
+      }
+      write.csv(
+        importance_table,
+        file.path("reports", paste0(dataset, "_random_forest_feature_importance.csv")),
+        row.names = FALSE
+      )
+    }
+
     predictions <- data.frame(
       actual = test_y,
       fraud_probability = results[[algorithm]]$probability,
