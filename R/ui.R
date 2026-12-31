@@ -350,10 +350,28 @@ fraud_ui <- dashboardPage(
 
           box(
 
-            title = "Feature Importance",
+            title = "Fraud by Hour",
             status = "info",
             solidHeader = TRUE,
             width = 6,
+
+            plotlyOutput(
+              "creditcard_hour_plot",
+              height = "320px"
+            )
+
+          )
+
+        ),
+
+        fluidRow(
+
+          box(
+
+            title = "Feature Importance",
+            status = "info",
+            solidHeader = TRUE,
+            width = 12,
 
             plotlyOutput(
               "creditcard_importance_plot",
