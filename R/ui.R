@@ -529,7 +529,7 @@ fraud_ui <- dashboardPage(
       tabItem(
         tabName = "settings",
         h2("Project Settings"),
-        p("Set the preferred model for future training, the fraud threshold used to display saved prediction probabilities, the default dataset, and the table row limit. Changes are saved locally to config/settings.rds."),
+        p("Save project preferences for the model type, fraud probability threshold used to display saved predictions, default dataset, and table row limit. Changing the model preference does not start or retrain a model."),
         fluidRow(
           box(
             title = "Detection Settings",
@@ -538,7 +538,7 @@ fraud_ui <- dashboardPage(
             width = 6,
             selectInput(
               "setting_model_type",
-              "Preferred model for future training",
+              "Preferred model (saved preference only)",
               choices = c(
                 "Random Forest" = "random_forest",
                 "XGBoost" = "xgboost",
