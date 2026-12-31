@@ -287,8 +287,10 @@ get_predictions <- function(result, dataset = NULL) {
       return(plotly_empty())
     }
 
-    x_column <- if ("step" %in% names(data)) {
-      "step"
+    preferred_x <- c("Transaction_Type", "type", "Hour", "step")
+    matching_x <- preferred_x[preferred_x %in% names(data)]
+    x_column <- if (length(matching_x) > 0) {
+      matching_x[1]
     } else {
       category_columns <- names(data)[
         vapply(
