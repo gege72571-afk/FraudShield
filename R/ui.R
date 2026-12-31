@@ -666,7 +666,7 @@ fraud_ui <- dashboardPage(
 
               tags$li("Random Forest"),
 
-              tags$li("XGBoost"),
+              tags$li("XGBoost (optional, when available in the environment)"),
 
               tags$li("Logistic Regression"),
 
