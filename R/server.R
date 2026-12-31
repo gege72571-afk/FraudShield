@@ -48,7 +48,11 @@ fraud_server <- function(input, output, session) {
   # Load CSV report safely
   load_report <- function(filename) {
 
-    path <- file.path(reports_dir, filename)
+    path <- if (grepl("^reports[/\\\\]", filename)) {
+      filename
+    } else {
+      file.path(reports_dir, filename)
+    }
 
     if (!file.exists(path)) {
       return(NULL)
@@ -85,12 +89,20 @@ fraud_server <- function(input, output, session) {
 
     if (is.data.frame(metrics) || is.matrix(metrics)) {
 
-      if (metric_name %in% colnames(metrics)) {
-        return(as.numeric(metrics[1, metric_name]))
+      metric_column <- match(
+        tolower(metric_name),
+        tolower(colnames(metrics))
+      )
+      if (!is.na(metric_column)) {
+        return(as.numeric(metrics[1, metric_column]))
       }
 
-      if (metric_name %in% rownames(metrics)) {
-        return(as.numeric(metrics[metric_name, 1]))
+      metric_row <- match(
+        tolower(metric_name),
+        tolower(rownames(metrics))
+      )
+      if (!is.na(metric_row)) {
+        return(as.numeric(metrics[metric_row, 1]))
       }
 
     } else {
@@ -345,25 +357,35 @@ get_predictions <- function(result, dataset = NULL) {
   # 3. Reports
   # ==========================================================
 
-  paysim_quality <- load_report(
-    "paysim_quality_report.csv"
-  )
+  # Dataset validation and Tableau preparation create these reports.
+  # Keep PaySim-specific views separate from the combined dataset files.
+  validation_report <- load_report("dataset_validation.csv")
+  paysim_quality <- if (!is.null(validation_report) &&
+                        "Dataset" %in% names(validation_report)) {
+    validation_report[
+      tolower(validation_report$Dataset) == "paysim",
+      ,
+      drop = FALSE
+    ]
+  } else {
+    NULL
+  }
 
-  paysim_distribution <- load_report(
-    "paysim_fraud_distribution.csv"
-  )
+  distribution_report <- load_report("reports/tableau/fraud_distribution.csv")
+  paysim_distribution <- if (!is.null(distribution_report) &&
+                             "Dataset" %in% names(distribution_report)) {
+    distribution_report[
+      distribution_report$Dataset == "PaySim",
+      ,
+      drop = FALSE
+    ]
+  } else {
+    NULL
+  }
 
-  paysim_by_type <- load_report(
-    "paysim_fraud_by_type.csv"
-  )
-
-  paysim_by_step <- load_report(
-    "paysim_fraud_by_step.csv"
-  )
-
-  paysim_amounts <- load_report(
-    "paysim_fraud_amounts.csv"
-  )
+  paysim_by_type <- load_report("reports/tableau/paysim_fraud_by_type.csv")
+  paysim_by_step <- load_report("reports/tableau/paysim_fraud_by_step.csv")
+  paysim_amounts <- load_report("reports/tableau/fraud_amounts.csv")
 
   comparison_data <- build_comparison()
 
