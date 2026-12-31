@@ -269,42 +269,45 @@ get_predictions <- function(result, dataset = NULL) {
   }
 
 
-  # General report plot
+  # General report plot. Prefer fraud counts when a report contains
+  # both total and fraud transactions, and preserve numeric step values.
   report_plot <- function(data, title = "") {
 
     if (is.null(data) || nrow(data) == 0) {
       return(plotly_empty())
     }
 
-    numeric_column <- find_numeric_column(data)
+    preferred_values <- c(
+      "Fraud_Transactions", "Fraud_Count", "Count",
+      "Fraud_Rate_Percent", "Percentage", "Total_Transactions"
+    )
+    numeric_column <- find_numeric_column(data, preferred_values)
 
     if (is.null(numeric_column)) {
       return(plotly_empty())
     }
 
-    category_columns <- names(data)[
-      vapply(
-        data,
-        function(x) is.character(x) || is.factor(x),
-        logical(1)
-      )
-    ]
-
-    if (length(category_columns) > 0) {
-      category_column <- category_columns[1]
-      x_values <- as.character(data[[category_column]])
+    x_column <- if ("step" %in% names(data)) {
+      "step"
     } else {
-      x_values <- seq_len(nrow(data))
+      category_columns <- names(data)[
+        vapply(
+          data,
+          function(x) is.character(x) || is.factor(x),
+          logical(1)
+        )
+      ]
+      if (length(category_columns) > 0) category_columns[1] else names(data)[1]
     }
 
     plot_ly(
-      x = x_values,
+      x = as.character(data[[x_column]]),
       y = data[[numeric_column]],
       type = "bar"
     ) %>%
       layout(
         title = title,
-        xaxis = list(title = ""),
+        xaxis = list(title = x_column),
         yaxis = list(title = numeric_column)
       )
   }
