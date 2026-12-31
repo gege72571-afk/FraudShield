@@ -71,6 +71,18 @@ if (!grepl('all_models_comparison\\.csv', server) ||
   stop("The comparison page does not load and distinguish all trained algorithms.")
 }
 
+# Credit Card page must use the full-dataset quality/distribution reports
+# and expose the hourly fraud chart in both UI and server.
+if (!grepl('creditcard_quality', server) ||
+    !grepl('creditcard_distribution', server) ||
+    !grepl('output\\$creditcard_hour_plot', server) ||
+    !grepl('creditcard_hour_plot', ui)) {
+  stop("Credit Card summary, distribution, or hourly chart is not fully wired.")
+}
+if (!grepl('recursive = TRUE', server)) {
+  stop("The Reports page must include CSV files in nested report folders.")
+}
+
 app <- paste(readLines(file.path(root, "app.R"), warn = FALSE), collapse = "\n")
 if (!grepl('R/modules/settings.R', app) ||
     !grepl('R/modules/transactions.R', app)) {
